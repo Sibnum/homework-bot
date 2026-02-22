@@ -20,22 +20,27 @@ HOMEWORK_VERDICTS = {
 
 
 def check_tokens():
+    """Проверка доступности переменных окружения."""
     ...
 
 
 def send_message(bot, message):
+    """Отправка сообщений в Telegram-чат."""
     ...
 
 
 def get_api_answer(timestamp):
+    """Запрос к единственному эндпоинту API-сервиса."""
     ...
 
 
 def check_response(response):
+    """Проверка АPI на соответствие документации."""
     ...
 
 
 def parse_status(homework):
+    """Извлечение  информации о конкретной домашней работе."""
     ...
 
     return f'Изменился статус проверки работы "{homework_name}". {verdict}'
