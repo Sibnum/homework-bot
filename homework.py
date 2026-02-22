@@ -29,7 +29,7 @@ HOMEWORK_VERDICTS = {
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s [%(levelname)s %(message)s]',
+    format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[
         logging.StreamHandler(sys.stdout)
     ]
@@ -39,14 +39,23 @@ logging.basicConfig(
 def check_tokens():
     """Проверка доступности переменных окружения."""
     if not PRACTICUM_TOKEN:
+        logging.critical(
+            'Отсутствует токен Практикума. Работа бота завершена.'
+        )
         raise ValueError(
             'Отсутствует токен Практикума. Работа бота завершена.'
         )
     if not TELEGRAM_TOKEN:
+        logging.critical(
+            'Отсутствует токен Telegram. Работа бота завершена.'
+        )
         raise ValueError(
             'Отсутствует токен Telegram. Работа бота завершена.'
         )
     if not TELEGRAM_CHAT_ID:
+        logging.critical(
+            'Отсутствует токен Telegram chat_id. Работа бота завершена.'
+        )
         raise ValueError(
             'Отсутствует токен Telegram chat_id. Работа бота завершена.'
         )
@@ -60,14 +69,36 @@ def send_message(bot, message):
 def get_api_answer(timestamp):
     """Запрос к единственному эндпоинту API-сервиса."""
     try:
-        response = requests.get(ENDPOINT)
-    except Exception as error:
-
+        response = requests.get(
+            ENDPOINT,
+            headers=HEADERS,
+            params={'from_date': timestamp}
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.ConnectionError as error:
+        logging.error(f'Эндпоинт {ENDPOINT} недоступен: {error}')
+        raise
+    except requests.exceptions.RequestException as error:
+        logging.error(f'Ошибка при запросе к {ENDPOINT}: {error}')
+        raise
+    except ValueError as error:
+        logging.error(f'Ошибка JSON: {error}')
+        raise
 
 
 def check_response(response):
     """Проверка АPI на соответствие документации."""
-    ...
+    if not isinstance(response, dict):
+        raise TypeError('Ответ API не является словарём.')
+    if 'homeworks' not in response:
+        raise KeyError('Отсутствует ключ homeworks в ответе API.')
+    if 'current_date' not in response:
+        raise KeyError('Отсутствует ключ current_date в ответе API.')
+    homeworks = response['homeworks']
+    if not isinstance(homeworks, list):
+        raise TypeError('Ответ API под ключом homeworks не является списком.')
+    return homeworks
 
 
 def parse_status(homework):
@@ -84,7 +115,9 @@ def main():
     check_tokens()
     while True:
         try:
-            get_api_answer(timestamp)
+            response = get_api_answer(timestamp)
+            homeworks = check_response(response)
+            parse_status(homeworks)
 
         except Exception as error:
             message = f'Сбой в работе программы: {error}'
