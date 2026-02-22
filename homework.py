@@ -103,8 +103,19 @@ def check_response(response):
 
 def parse_status(homework):
     """Извлечение  информации о конкретной домашней работе."""
-    ...
-
+    if 'homework_name' not in homework:
+        logging.error('Отсутствует ключ homework_error в ответе API.')
+        raise KeyError('Отсутствует ключ homework_error в ответе API.')
+    if 'status' not in homework:
+        logging.error('Отсутствует ключ status в ответе API.')
+        raise KeyError('Отсутствует ключ status в ответе API.')
+    homework_name = homework['homework_name']
+    status = homework['status']
+    if status not in HOMEWORK_VERDICTS:
+        logging.error(f'Неизвестный статус работы: {status}')
+        raise ValueError(f'Неизвестный статус работы: {status}')
+    verdict = HOMEWORK_VERDICTS[status]
+    logging.debug(f'Новый статус работы {homework_name}: {status}')
     return f'Изменился статус проверки работы "{homework_name}". {verdict}'
 
 
@@ -117,7 +128,15 @@ def main():
         try:
             response = get_api_answer(timestamp)
             homeworks = check_response(response)
-            parse_status(homeworks)
+            if homeworks:
+                try:
+                    message = parse_status(homeworks[0])
+                    send_message(bot, message)
+                except Exception as error:
+                    logging.error(
+                        f'Ошибка при обработке статуса домашней работы: '
+                        f'{error}'
+                    )
 
         except Exception as error:
             message = f'Сбой в работе программы: {error}'
