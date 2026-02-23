@@ -1,4 +1,5 @@
 import logging
+import logging.handlers
 import os
 import requests
 import sys
@@ -28,10 +29,15 @@ HOMEWORK_VERDICTS = {
 
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.DEBUG,
     format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[
-        logging.StreamHandler(sys.stdout)
+        logging.StreamHandler(sys.stdout),
+        logging.handlers.RotatingfileHandler(
+            'homework.log',
+            maxBytes=5000000,
+            backuoCount=3
+        )
     ]
 )
 
@@ -63,7 +69,11 @@ def check_tokens():
 
 def send_message(bot, message):
     """Отправка сообщений в Telegram-чат."""
-    ...
+    try:
+        bot.send_message(TELEGRAM_CHAT_ID, message)
+        logging.debug('Сообщение успешно отправлено.')
+    except Exception as error:
+        logging.error(f'Ошибка при отправке сообщения: {error}')
 
 
 def get_api_answer(timestamp):
@@ -76,6 +86,8 @@ def get_api_answer(timestamp):
         )
         response.raise_for_status()
         return response.json()
+    except requests.exceptions.HTTPError as error:
+        logging.error(f'Эндпоинт {ENDPOINT} вернул код, отличный от 200: {error}')
     except requests.exceptions.ConnectionError as error:
         logging.error(f'Эндпоинт {ENDPOINT} недоступен: {error}')
         raise
@@ -137,11 +149,12 @@ def main():
                         f'Ошибка при обработке статуса домашней работы: '
                         f'{error}'
                     )
-
+            else:
+                logging.debug('Новых статусов домашних работ нет.')
         except Exception as error:
             message = f'Сбой в работе программы: {error}'
-            ...
-        ...
+            logging.error(message)
+            send_message(bot, message)
 
 
 if __name__ == '__main__':
