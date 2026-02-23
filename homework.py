@@ -1,11 +1,10 @@
 import logging
 import logging.handlers
 import os
-import requests
 import sys
 import time
 
-
+import requests
 from dotenv import load_dotenv
 from telebot import TeleBot
 
@@ -84,15 +83,11 @@ def get_api_answer(timestamp):
             headers=HEADERS,
             params={'from_date': timestamp}
         )
-        response.raise_for_status()
+        if response.status_code != 200:
+            raise Exception(
+                f'Эндпоинт {ENDPOINT} вернул код {response.status_code}'
+            )
         return response.json()
-    except requests.exceptions.HTTPError as error:
-        logging.error(
-            f'Эндпоинт {ENDPOINT} вернул код, отличный от 200: {error}'
-        )
-        raise Exception(
-            f'Эндпоинт {ENDPOINT} вернул код, отличный от 200: {error}'
-        )
     except requests.exceptions.ConnectionError as error:
         logging.error(
             f'Эндпоинт {ENDPOINT} недоступен: {error}'
