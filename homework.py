@@ -33,10 +33,10 @@ logging.basicConfig(
     format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.handlers.RotatingfileHandler(
+        logging.handlers.RotatingFileHandler(
             'homework.log',
             maxBytes=5000000,
-            backuoCount=3
+            backupCount=3
         )
     ]
 )
@@ -87,16 +87,31 @@ def get_api_answer(timestamp):
         response.raise_for_status()
         return response.json()
     except requests.exceptions.HTTPError as error:
-        logging.error(f'Эндпоинт {ENDPOINT} вернул код, отличный от 200: {error}')
+        logging.error(
+            f'Эндпоинт {ENDPOINT} вернул код, отличный от 200: {error}'
+        )
+        raise Exception(
+            f'Эндпоинт {ENDPOINT} вернул код, отличный от 200: {error}'
+        )
     except requests.exceptions.ConnectionError as error:
-        logging.error(f'Эндпоинт {ENDPOINT} недоступен: {error}')
-        raise
+        logging.error(
+            f'Эндпоинт {ENDPOINT} недоступен: {error}'
+        )
+        raise Exception(
+            f'Эндпоинт {ENDPOINT} недоступен: {error}'
+        )
     except requests.exceptions.RequestException as error:
-        logging.error(f'Ошибка при запросе к {ENDPOINT}: {error}')
-        raise
+        logging.error(
+            f'Ошибка при запросе к {ENDPOINT}: {error}'
+        )
+        raise Exception(
+            f'Ошибка при запросе к {ENDPOINT}: {error}'
+        )
     except ValueError as error:
         logging.error(f'Ошибка JSON: {error}')
-        raise
+        raise Exception(
+            f'Ошибка JSON: {error}'
+        )
 
 
 def check_response(response):
@@ -155,6 +170,7 @@ def main():
             message = f'Сбой в работе программы: {error}'
             logging.error(message)
             send_message(bot, message)
+        time.sleep(RETRY_PERIOD)
 
 
 if __name__ == '__main__':
