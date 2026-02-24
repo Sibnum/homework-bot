@@ -18,12 +18,12 @@
 import logging
 import logging.handlers
 import os
-import requests
 import sys
 import time
-
-from dotenv import load_dotenv
 from http import HTTPStatus
+
+import requests
+from dotenv import load_dotenv
 from telebot import TeleBot
 
 from exceptions import ApiRequestError
@@ -84,7 +84,11 @@ def check_tokens():
 
 def send_message(bot, message):
     """Отправка сообщений в Telegram-чат."""
-    bot.send_message(TELEGRAM_CHAT_ID, message)
+    try:
+        bot.send_message(TELEGRAM_CHAT_ID, message)
+    except Exception as error:
+        logging.error(f'Ошибка при отправке сообщения: {error}.')
+        return False
     logging.debug('Сообщение успешно отправлено.')
     return True
 
@@ -138,7 +142,7 @@ def check_response(response):
 def parse_status(homework):
     """Извлечение  информации о конкретной домашней работе."""
     if 'homework_name' not in homework:
-        raise KeyError('Отсутствует ключ homework_error в ответе API.')
+        raise KeyError('Отсутствует ключ homework_name в ответе API.')
     if 'status' not in homework:
         raise KeyError('Отсутствует ключ status в ответе API.')
     homework_name = homework['homework_name']
@@ -150,6 +154,17 @@ def parse_status(homework):
     return f'Изменился статус проверки работы "{homework_name}". {verdict}'
 
 
+def process_homework_status(bot, homework):
+    """Обработка статуса домашней работы."""
+    try:
+        message = parse_status(homework)
+        send_message(bot, message)
+    except Exception as error:
+        logging.error(
+            f'Ошибка при обработке статуса домашней работы: {error}.'
+        )
+
+
 def main():
     """Основная логика работы бота."""
     bot = TeleBot(token=TELEGRAM_TOKEN)
@@ -159,22 +174,19 @@ def main():
         try:
             response_content = get_api_answer(timestamp)
             homeworks = check_response(response_content)
-            if homeworks:
-                try:
-                    message = parse_status(homeworks[0])
-                    send_message(bot, message)
-                except Exception as error:
-                    logging.error(
-                        f'Ошибка при обработке статуса домашней работы: '
-                        f'{error}'
-                    )
-            else:
+            if not homeworks:
                 logging.debug('Новых статусов домашних работ нет.')
+                continue
+            process_homework_status(bot, homeworks[0])
         except Exception as error:
-            message = f'Сбой в работе программы: {error}'
+            message = f'Сбой в работе программы: {error}.'
             logging.error(message)
-            send_message(bot, message)
-        time.sleep(EVALUATION_PERIOD_IN_SECONDS)
+            if not send_message(bot, message):
+                logging.error(
+                    'Не удалось отправить сообщение об ошибке в Telegram.'
+                )
+        finally:
+            time.sleep(EVALUATION_PERIOD_IN_SECONDS)
 
 
 if __name__ == '__main__':
