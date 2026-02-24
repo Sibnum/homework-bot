@@ -106,24 +106,10 @@ def get_api_answer(timestamp):
                 response_text=response.text
             )
         return response.json()
-    except requests.exceptions.ConnectionError as error:
-        raise ApiRequestError(
-            endpoint=ENDPOINT,
-            status_code='ConnectionError',
-            params=params,
-            response_text=str(error)
-        )
     except requests.exceptions.RequestException as error:
         raise ApiRequestError(
             endpoint=ENDPOINT,
             status_code='RequestException',
-            params=params,
-            response_text=str(error)
-        )
-    except ValueError as error:
-        raise ApiRequestError(
-            endpoint=ENDPOINT,
-            status_code='ValueError',
             params=params,
             response_text=str(error)
         )
@@ -132,29 +118,32 @@ def get_api_answer(timestamp):
 def check_response(response):
     """Проверка АPI на соответствие документации."""
     if not isinstance(response, dict):
-        raise TypeError('Ответ API не является словарём.')
+        raise TypeError(
+            f'Ответ API не является словарём. '
+            f'Получен тип данных {type(response)}.'
+        )
     if 'homeworks' not in response:
         raise KeyError('Отсутствует ключ homeworks в ответе API.')
     if 'current_date' not in response:
         raise KeyError('Отсутствует ключ current_date в ответе API.')
     homeworks = response['homeworks']
     if not isinstance(homeworks, list):
-        raise TypeError('Ответ API под ключом homeworks не является списком.')
+        raise TypeError(
+            f'Ответ API под ключом homeworks не является списком. '
+            f'Получен тип данных {type(response)}.'
+        )
     return homeworks
 
 
 def parse_status(homework):
     """Извлечение  информации о конкретной домашней работе."""
     if 'homework_name' not in homework:
-        logging.error('Отсутствует ключ homework_error в ответе API.')
         raise KeyError('Отсутствует ключ homework_error в ответе API.')
     if 'status' not in homework:
-        logging.error('Отсутствует ключ status в ответе API.')
         raise KeyError('Отсутствует ключ status в ответе API.')
     homework_name = homework['homework_name']
     status = homework['status']
     if status not in HOMEWORK_VERDICTS:
-        logging.error(f'Неизвестный статус работы: {status}')
         raise ValueError(f'Неизвестный статус работы: {status}')
     verdict = HOMEWORK_VERDICTS[status]
     logging.debug(f'Новый статус работы {homework_name}: {status}')
