@@ -49,14 +49,14 @@ HOMEWORK_VERDICTS = {
 logging.basicConfig(
     level=logging.DEBUG,
     format='%(asctime)s [%(levelname)s] %(message)s',
-    handlers=[
+    handlers=(
         logging.StreamHandler(sys.stdout),
         logging.handlers.RotatingFileHandler(
             'homework.log',
             maxBytes=5000000,
             backupCount=3
         )
-    ]
+    )
 )
 
 
@@ -66,23 +66,17 @@ def check_tokens():
         logging.critical(
             'Отсутствует токен Практикума. Работа бота завершена.'
         )
-        raise ValueError(
-            'Отсутствует токен Практикума. Работа бота завершена.'
-        )
+        sys.exit(1)
     if not TELEGRAM_TOKEN:
         logging.critical(
             'Отсутствует токен Telegram. Работа бота завершена.'
         )
-        raise ValueError(
-            'Отсутствует токен Telegram. Работа бота завершена.'
-        )
+        sys.exit(1)
     if not TELEGRAM_CHAT_ID:
         logging.critical(
             'Отсутствует токен Telegram chat_id. Работа бота завершена.'
         )
-        raise ValueError(
-            'Отсутствует токен Telegram chat_id. Работа бота завершена.'
-        )
+        sys.exit(1)
 
 
 def send_message(bot, message):
