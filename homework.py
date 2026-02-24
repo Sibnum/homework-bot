@@ -81,11 +81,8 @@ def check_tokens():
 
 def send_message(bot, message):
     """Отправка сообщений в Telegram-чат."""
-    try:
-        bot.send_message(TELEGRAM_CHAT_ID, message)
-        logging.debug('Сообщение успешно отправлено.')
-    except Exception as error:
-        logging.error(f'Ошибка при отправке сообщения: {error}')
+    bot.send_message(TELEGRAM_CHAT_ID, message)
+    logging.debug('Сообщение успешно отправлено.')
 
 
 def get_api_answer(timestamp):
