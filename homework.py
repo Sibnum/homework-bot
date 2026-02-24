@@ -26,6 +26,8 @@ from dotenv import load_dotenv
 from http import HTTPStatus
 from telebot import TeleBot
 
+from exceptions import ApiRequestError
+
 load_dotenv()
 
 
@@ -89,35 +91,41 @@ def send_message(bot, message):
 
 def get_api_answer(timestamp):
     """Запрос к единственному эндпоинту API-сервиса."""
+    params = {'from_date': timestamp}
     try:
         response = requests.get(
             ENDPOINT,
             headers=HEADERS,
-            params={'from_date': timestamp}
+            params=params,
         )
         if response.status_code != HTTPStatus.OK:
-            raise Exception(
-                f'Эндпоинт {ENDPOINT} вернул код {response.status_code}'
+            raise ApiRequestError(
+                endpoint=ENDPOINT,
+                status_code=response.status_code,
+                params=params,
+                response_text=response.text
             )
         return response.json()
     except requests.exceptions.ConnectionError as error:
-        logging.error(
-            f'Эндпоинт {ENDPOINT} недоступен: {error}'
-        )
-        raise Exception(
-            f'Эндпоинт {ENDPOINT} недоступен: {error}'
+        raise ApiRequestError(
+            endpoint=ENDPOINT,
+            status_code='ConnectionError',
+            params=params,
+            response_text=str(error)
         )
     except requests.exceptions.RequestException as error:
-        logging.error(
-            f'Ошибка при запросе к {ENDPOINT}: {error}'
-        )
-        raise Exception(
-            f'Ошибка при запросе к {ENDPOINT}: {error}'
+        raise ApiRequestError(
+            endpoint=ENDPOINT,
+            status_code='RequestException',
+            params=params,
+            response_text=str(error)
         )
     except ValueError as error:
-        logging.error(f'Ошибка JSON: {error}')
-        raise Exception(
-            f'Ошибка JSON: {error}'
+        raise ApiRequestError(
+            endpoint=ENDPOINT,
+            status_code='ValueError',
+            params=params,
+            response_text=str(error)
         )
 
 
