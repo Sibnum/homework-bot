@@ -65,21 +65,18 @@ logging.basicConfig(
 
 def check_tokens():
     """Проверка доступности переменных окружения."""
-    if not PRACTICUM_TOKEN:
-        logging.critical(
-            'Отсутствует токен Практикума. Работа бота завершена.'
-        )
-        sys.exit(1)
-    if not TELEGRAM_TOKEN:
-        logging.critical(
-            'Отсутствует токен Telegram. Работа бота завершена.'
-        )
-        sys.exit(1)
-    if not TELEGRAM_CHAT_ID:
-        logging.critical(
-            'Отсутствует токен Telegram chat_id. Работа бота завершена.'
-        )
-        sys.exit(1)
+    tokens = {
+        'PRACTICUM_TOKEN': PRACTICUM_TOKEN,
+        'TELEGRAM_TOKEN': TELEGRAM_TOKEN,
+        'TELEGRAM_CHAT_ID': TELEGRAM_CHAT_ID
+    }
+
+    for token_name, token_value in tokens.items():
+        if not token_value:
+            logging.critical(
+                f'Отсутствует токен {token_name}. Работа бота завершена.'
+            )
+            sys.exit(1)
 
 
 def send_message(bot, message):
