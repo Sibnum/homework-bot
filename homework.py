@@ -157,8 +157,8 @@ def main():
     check_tokens()
     while True:
         try:
-            response = get_api_answer(timestamp)
-            homeworks = check_response(response)
+            response_content = get_api_answer(timestamp)
+            homeworks = check_response(response_content)
             if homeworks:
                 try:
                     message = parse_status(homeworks[0])
