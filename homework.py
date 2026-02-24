@@ -18,11 +18,12 @@
 import logging
 import logging.handlers
 import os
+import requests
 import sys
 import time
 
-import requests
 from dotenv import load_dotenv
+from http import HTTPStatus
 from telebot import TeleBot
 
 load_dotenv()
@@ -83,6 +84,7 @@ def send_message(bot, message):
     """Отправка сообщений в Telegram-чат."""
     bot.send_message(TELEGRAM_CHAT_ID, message)
     logging.debug('Сообщение успешно отправлено.')
+    return True
 
 
 def get_api_answer(timestamp):
@@ -93,7 +95,7 @@ def get_api_answer(timestamp):
             headers=HEADERS,
             params={'from_date': timestamp}
         )
-        if response.status_code != 200:
+        if response.status_code != HTTPStatus.OK:
             raise Exception(
                 f'Эндпоинт {ENDPOINT} вернул код {response.status_code}'
             )
