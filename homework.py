@@ -89,7 +89,7 @@ def send_message(bot, message):
             error,
             'send_message',
             error.result
-        )
+        ) from error
     except requests.exceptions.RequestException:
         return False
     except Exception:
@@ -120,7 +120,7 @@ def get_api_answer(timestamp):
             status_code='RequestException',
             params=params,
             response_text=str(error)
-        )
+        ) from error
     return response.json()
 
 
