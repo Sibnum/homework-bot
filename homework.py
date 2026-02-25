@@ -162,13 +162,8 @@ def parse_status(homework):
 
 def process_homework_status(bot, homework):
     """Обработка статуса домашней работы."""
-    try:
-        message = parse_status(homework)
-        send_message(bot, message)
-    except Exception as error:
-        logging.error(
-            f'Ошибка при обработке статуса домашней работы: {error}.'
-        )
+    message = parse_status(homework)
+    send_message(bot, message)
 
 
 def main():
