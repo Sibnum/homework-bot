@@ -23,10 +23,11 @@ import time
 from http import HTTPStatus
 
 import requests
+import telebot
 from dotenv import load_dotenv
 from telebot import TeleBot
 
-from exceptions import ApiRequestError
+from exceptions import ApiRequestError, TelegramApiException
 
 load_dotenv()
 
@@ -83,6 +84,13 @@ def send_message(bot, message):
     """Отправка сообщений в Telegram-чат."""
     try:
         bot.send_message(TELEGRAM_CHAT_ID, message)
+    except telebot.apihelper.ApiException as error:
+        logging.error(f'Ошибка при отправке сообщения: {error}.')
+        raise TelegramApiException(
+            error,
+            'send_message',
+            error.result
+        )
     except Exception as error:
         logging.error(f'Ошибка при отправке сообщения: {error}.')
         return False

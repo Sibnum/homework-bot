@@ -32,3 +32,14 @@ class ApiRequestError(Exception):
             'params': self.params,
             'response_text': self.response_text
         }
+
+
+class TelegramApiException(Exception):
+    """Исключение для ошибок API Telegram при отправке сообщений."""
+
+    def __init__(self, message, function_name, result):
+        super().__init__(
+            f'Запрос к Telegram API завершился неудачно. {message}.'
+        )
+        self.function_name = function_name
+        self.result = result
