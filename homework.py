@@ -114,7 +114,6 @@ def get_api_answer(timestamp):
                 params=params,
                 response_text=response.text
             )
-        return response.json()
     except requests.exceptions.RequestException as error:
         raise ApiRequestError(
             endpoint=ENDPOINT,
@@ -122,14 +121,16 @@ def get_api_answer(timestamp):
             params=params,
             response_text=str(error)
         )
+    return response.json()
 
 
 def check_response(response):
     """Проверка АPI на соответствие документации."""
     if not isinstance(response, dict):
+        response_type = type(response)
         raise TypeError(
             f'Ответ API не является словарём. '
-            f'Получен тип данных {type(response)}.'
+            f'Получен тип данных {response_type}.'
         )
     if 'homeworks' not in response:
         raise KeyError('Отсутствует ключ homeworks в ответе API.')
