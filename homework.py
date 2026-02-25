@@ -85,14 +85,14 @@ def send_message(bot, message):
     try:
         bot.send_message(TELEGRAM_CHAT_ID, message)
     except telebot.apihelper.ApiException as error:
-        logging.error(f'Ошибка при отправке сообщения: {error}.')
         raise TelegramApiException(
             error,
             'send_message',
             error.result
         )
-    except Exception as error:
-        logging.error(f'Ошибка при отправке сообщения: {error}.')
+    except requests.exceptions.RequestException:
+        return False
+    except Exception:
         return False
     logging.debug('Сообщение успешно отправлено.')
     return True
