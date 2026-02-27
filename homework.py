@@ -134,8 +134,8 @@ def get_api_answer(timestamp):
 
 def check_response(response):
     """Проверка АPI на соответствие документации."""
+    response_type = type(response)
     if not isinstance(response, dict):
-        response_type = type(response)
         raise TypeError(
             f'Ответ API не является словарём. '
             f'Получен тип данных {response_type}.'
@@ -148,7 +148,7 @@ def check_response(response):
     if not isinstance(homeworks, list):
         raise TypeError(
             f'Ответ API под ключом homeworks не является списком. '
-            f'Получен тип данных {type(response)}.'
+            f'Получен тип данных {response_type}.'
         )
     return homeworks
 
