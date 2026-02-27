@@ -90,10 +90,18 @@ def send_message(bot, message):
             'send_message',
             error.result
         ) from error
-    except requests.exceptions.RequestException:
-        return False
-    except Exception:
-        return False
+    except requests.exceptions.RequestException as error:
+        raise TelegramApiException(
+            f'Ошибка сети при отправке сообщения: {error}.',
+            'send_message',
+            None,
+        ) from error
+    except Exception as error:
+        raise TelegramApiException(
+            f'Ошибка при отправке сообщения: {error}',
+            'send_message',
+            None,
+        ) from error
     logging.debug('Сообщение успешно отправлено.')
     return True
 
