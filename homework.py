@@ -115,13 +115,6 @@ def get_api_answer(timestamp):
             headers=HEADERS,
             params=params,
         )
-        if response.status_code != HTTPStatus.OK:
-            raise ApiRequestError(
-                endpoint=ENDPOINT,
-                status_code=response.status_code,
-                params=params,
-                response_text=response.text
-            )
     except requests.exceptions.RequestException as error:
         raise ApiRequestError(
             endpoint=ENDPOINT,
@@ -129,6 +122,13 @@ def get_api_answer(timestamp):
             params=params,
             response_text=str(error)
         ) from error
+    if response.status_code != HTTPStatus.OK:
+        raise ApiRequestError(
+            endpoint=ENDPOINT,
+            status_code=response.status_code,
+            params=params,
+            response_text=response.text
+        )
     return response.json()
 
 
