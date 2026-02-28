@@ -103,7 +103,6 @@ def send_message(bot, message):
             None,
         ) from error
     logging.debug('Сообщение успешно отправлено.')
-    return True
 
 
 def get_api_answer(timestamp):
