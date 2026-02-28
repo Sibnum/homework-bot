@@ -185,6 +185,8 @@ def main():
             homeworks = check_response(response_content)
             if not homeworks:
                 logging.debug('Новых статусов домашних работ нет.')
+                message = 'Новых статусов домашних работ нет.'
+                send_message(bot, message)
                 continue
             process_homework_status(bot, homeworks[0])
         except Exception as error:
