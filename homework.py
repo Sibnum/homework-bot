@@ -58,7 +58,8 @@ logging.basicConfig(
         logging.handlers.RotatingFileHandler(
             'homework.log',
             maxBytes=5000000,
-            backupCount=3
+            backupCount=3,
+            encoding='utf-8',
         )
     )
 )
